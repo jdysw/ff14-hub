@@ -39,6 +39,7 @@ import { directoryLinks, type BrowserLink } from './directory-links';
 import { localFishingData } from './fish-port';
 import { startFishcakeSync } from './fishcake-sync';
 import { GlobalSearch } from './GlobalSearch';
+import { HomeLiveStrip } from './HomeLiveStrip';
 import { startLocalNotifications } from './local-notifications';
 import { LocalModuleOverlay, type ModuleOrigin } from './LocalModuleOverlay';
 import { LocalSettings, type SettingsTab } from './LocalSettings';
@@ -126,28 +127,30 @@ function LocalHeader({
   openModule: OpenModule;
 }>) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/85 bg-card/90 backdrop-blur-md">
-      <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(680px,48vw))_minmax(0,1fr)] lg:gap-5 lg:py-3">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-card/85 backdrop-blur-lg">
+      <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(660px,46vw))_minmax(0,1fr)] lg:gap-5 lg:py-3">
         <button
           type="button"
           onClick={() => setView('home')}
           aria-current={view === 'home' ? 'page' : undefined}
           aria-label={siteSettings.siteName + ' 首页'}
-          className="inline-flex min-h-10 min-w-0 items-center gap-3 justify-self-start rounded-lg text-left text-foreground transition hover:opacity-85"
+          className="inline-flex min-h-10 min-w-0 items-center gap-3 justify-self-start rounded-xl text-left text-foreground transition hover:opacity-85"
         >
-          <img
-            className="size-9 shrink-0 object-contain"
-            src="/icons/aetheryte.svg"
-            alt=""
-            width={36}
-            height={36}
-          />
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-background/80 shadow-2xs">
+            <img
+              className="size-7 object-contain"
+              src="/icons/aetheryte.svg"
+              alt=""
+              width={28}
+              height={28}
+            />
+          </span>
           <h1 className="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
             {siteSettings.siteName}
           </h1>
         </button>
 
-        <div className="col-span-full row-start-2 flex w-full max-w-[680px] justify-self-center lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        <div className="col-span-full row-start-2 flex w-full max-w-[660px] justify-self-center lg:col-span-1 lg:col-start-2 lg:row-start-1">
           <form
             role="search"
             aria-label="全站搜索"
@@ -156,7 +159,7 @@ function LocalHeader({
               setSearchOpen(true);
               focusSearchResult();
             }}
-            className="flex min-h-10 w-full items-center gap-1.5 rounded-lg border border-input bg-background/90 px-2 shadow-2xs transition focus-within:border-primary focus-within:bg-card focus-within:ring-[3px] focus-within:ring-ring/20"
+            className="flex min-h-10 w-full items-center gap-1.5 rounded-xl border border-input/90 bg-background/75 px-2 shadow-2xs transition focus-within:border-primary focus-within:bg-card focus-within:shadow-sm focus-within:ring-[3px] focus-within:ring-ring/20"
           >
             <button
               type="button"
@@ -378,7 +381,10 @@ function DirectorySection({
       ) : null}
 
       <div className="space-y-2.5">
-        <nav aria-label="网站分类" className="flex flex-wrap items-center gap-1.5">
+        <nav
+          aria-label="网站分类"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {groups.map((group) => (
             <button
               type="button"
@@ -389,10 +395,10 @@ function DirectorySection({
                 setSubcategory('all');
               }}
               className={cn(
-                'inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-[13px] transition',
+                'inline-flex min-h-9 shrink-0 items-center rounded-full px-4 py-1.5 text-[13px] transition',
                 category === group
-                  ? 'bg-primary font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90'
-                  : 'font-medium text-[#465c60] hover:bg-secondary hover:text-primary',
+                  ? 'bg-primary font-semibold text-primary-foreground shadow-xs hover:bg-primary/90'
+                  : 'border border-border/75 bg-card/80 font-medium text-[#42585c] hover:border-primary/35 hover:bg-secondary hover:text-primary',
               )}
             >
               {group}
@@ -401,16 +407,16 @@ function DirectorySection({
         </nav>
 
         {subgroups.length > 0 && (
-          <nav aria-label="网站子分类" className="flex flex-wrap items-center gap-2 pt-0.5">
+          <nav aria-label="网站子分类" className="flex flex-wrap items-center gap-1.5 pt-0.5">
             <button
               type="button"
               aria-pressed={subcategory === 'all'}
               onClick={() => setSubcategory('all')}
               className={cn(
-                'rounded-md border px-2.5 py-1 text-xs transition',
+                'rounded-full border px-3 py-1 text-xs transition',
                 subcategory === 'all'
-                  ? 'border-primary bg-secondary/70 font-medium text-primary'
-                  : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                  ? 'border-primary/40 bg-secondary font-semibold text-primary'
+                  : 'border-border/80 bg-card/80 text-muted-foreground hover:border-primary/35 hover:text-foreground',
               )}
             >
               全部{category}
@@ -422,10 +428,10 @@ function DirectorySection({
                 aria-pressed={subcategory === sub}
                 onClick={() => setSubcategory(sub)}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 text-xs transition',
+                  'rounded-full border px-3 py-1 text-xs transition',
                   subcategory === sub
-                    ? 'border-primary bg-secondary/70 font-medium text-primary'
-                    : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                    ? 'border-primary/40 bg-secondary font-semibold text-primary'
+                    : 'border-border/80 bg-card/80 text-muted-foreground hover:border-primary/35 hover:text-foreground',
                 )}
               >
                 {sub}
@@ -488,19 +494,19 @@ function DirectorySection({
       ) : (
         <ul
           id="directory-results"
-          className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filteredLinks.map((link) => (
             <li
               key={link.id}
-              className="group relative flex min-h-[84px] items-center border-b border-border transition hover:bg-secondary/40"
+              className="group relative flex min-h-[88px] items-center rounded-xl border border-border/85 bg-card shadow-[0_1px_2px_rgba(25,43,48,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
             >
               <a
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={link.url}
-                className="flex min-h-[84px] min-w-0 flex-1 items-center gap-3.5 py-3 pr-11 pl-1 text-foreground no-underline"
+                className="flex min-h-[88px] min-w-0 flex-1 items-center gap-3.5 py-3 pr-11 pl-3.5 text-foreground no-underline"
               >
                 <SiteIcon
                   key={link.url}
@@ -508,9 +514,15 @@ function DirectorySection({
                   title={link.title}
                   faviconUrl={link.faviconUrl}
                 />
-                <span className="grid min-w-0 gap-1">
-                  <span className="line-clamp-2 text-[15px] leading-snug font-semibold text-foreground group-hover:text-primary">
-                    {link.title}
+                <span className="grid min-w-0 flex-1 gap-1">
+                  <span className="flex items-center gap-1">
+                    <span className="line-clamp-2 text-[15px] leading-snug font-semibold text-foreground transition group-hover:text-primary">
+                      {link.title}
+                    </span>
+                    <ArrowUpRight
+                      className="size-3.5 shrink-0 text-muted-foreground/0 transition group-hover:text-primary"
+                      aria-hidden="true"
+                    />
                   </span>
                   {link.description ? (
                     <span
@@ -520,7 +532,7 @@ function DirectorySection({
                       {link.description}
                     </span>
                   ) : null}
-                  <span className="truncate text-xs text-muted-foreground/85">
+                  <span className="inline-flex w-fit max-w-full items-center truncate rounded-md bg-muted/80 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                     {siteDomain(link.url)}
                   </span>
                 </span>
@@ -532,10 +544,10 @@ function DirectorySection({
                 title={link.favorite ? '取消收藏' : '收藏网站'}
                 onClick={() => saveFavorite(link)}
                 className={cn(
-                  'absolute right-1 inline-flex size-9 items-center justify-center rounded-lg transition',
+                  'absolute top-3 right-2.5 inline-flex size-8 items-center justify-center rounded-lg transition',
                   link.favorite
                     ? 'bg-secondary text-primary'
-                    : 'text-muted-foreground/75 hover:bg-secondary hover:text-primary',
+                    : 'text-muted-foreground/65 hover:bg-secondary hover:text-primary',
                 )}
               >
                 <UiIcon name={link.favorite ? 'starFill' : 'star'} className="size-4" />
@@ -799,26 +811,30 @@ function LocalMainContent({
   }
 
   return (
-    <div className="space-y-8">
-      <section aria-label="功能模块" className="space-y-5">
-        <header className="flex items-start justify-between gap-4">
-          <div className="space-y-2.5">
-            <h2 className="font-serif text-2xl font-bold tracking-wide text-foreground sm:text-[30px]">
+    <div className="space-y-7">
+      <HomeLiveStrip onOpenTool={(section) => openModule(section)} />
+
+      <section aria-label="功能模块" className="space-y-4">
+        <header className="flex items-center justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            <h2 className="font-serif text-2xl font-bold tracking-wide text-foreground sm:text-[28px]">
               常用功能
             </h2>
-            <div className="h-0.5 w-8 bg-[#77a79d]" aria-hidden="true" />
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              实时追踪国服活动、鱼窗与常用工具
+            </span>
           </div>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => {
               setSettingsTab('home');
               setView('settings');
             }}
-            className="rounded-full text-xs text-primary"
+            className="rounded-full bg-card/85 text-xs text-primary"
           >
-            <span>自定义</span>
+            <span>自定义模块</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Button>
         </header>
@@ -1207,7 +1223,7 @@ export function LocalApp() {
 
   return (
     <HousingContext.Provider value={housing}>
-      <div className="local-app min-h-screen bg-background text-foreground">
+      <div className="local-app hub-canvas min-h-screen text-foreground">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"

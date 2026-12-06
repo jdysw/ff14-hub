@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Home } from 'lucide-react';
 import { HOUSING_SOURCE, housingSizes, housingUses } from '@ff14-hub/shared/housing';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -22,11 +22,19 @@ export function HousingHome({ onOpen }: Readonly<{ onOpen: () => void }>) {
   return (
     <Card
       role="region"
-      className="gap-3 border-border bg-card py-4 shadow-xs"
+      className="gap-3 py-4"
       aria-label="房屋抽取"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">房屋抽取</h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-housing-bg)] text-[var(--mod-housing-fg)]"
+            aria-hidden="true"
+          >
+            <Home className="size-4" />
+          </span>
+          <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">房屋抽取</h2>
+        </div>
         <Button type="button" variant="ghost" size="xs" onClick={onOpen} className="text-primary">
           <span>{hasPreferences ? '筛选与详情' : '查询房源'}</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -75,7 +83,7 @@ export function HousingHome({ onOpen }: Readonly<{ onOpen: () => void }>) {
                 {plots.slice(0, 4).map((plot) => (
                   <li
                     key={`${plot.Area}-${plot.Slot}-${plot.ID}`}
-                    className="space-y-0.5 py-2 text-xs"
+                    className="-mx-1.5 space-y-0.5 rounded-lg px-1.5 py-2 text-xs transition-colors hover:bg-muted/35"
                   >
                     <strong className="block font-semibold text-foreground">
                       {plotLocation(plot)}

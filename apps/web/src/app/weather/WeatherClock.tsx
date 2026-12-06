@@ -9,10 +9,10 @@ export function WeatherClock({ now }: Readonly<{ now: number }>) {
   return (
     <div
       className={cn(
-        'space-y-2.5 rounded-xl border p-3.5',
+        'space-y-2.5 rounded-2xl border p-4 shadow-2xs',
         daylight.daytime
-          ? 'border-amber-200/80 bg-amber-50/55 text-foreground'
-          : 'border-indigo-200/80 bg-indigo-50/45 text-foreground',
+          ? 'border-amber-200/80 bg-gradient-to-br from-amber-50/80 via-card to-sky-50/45 text-foreground'
+          : 'border-indigo-200/80 bg-gradient-to-br from-indigo-50/75 via-card to-slate-100/50 text-foreground',
       )}
     >
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -41,10 +41,10 @@ export function WeatherClock({ now }: Readonly<{ now: number }>) {
       </div>
 
       <div className="space-y-1">
-        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <div className="absolute inset-y-0 left-1/4 right-1/4 bg-amber-200/70" />
+        <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted/85" aria-hidden="true">
+          <div className="absolute inset-y-0 left-1/4 right-1/4 bg-amber-200/75" />
           <i
-            className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-card bg-primary shadow-2xs"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow-[0_0_8px_rgba(31,99,90,0.45)]"
             style={{ left: `${percent}%` }}
           />
         </div>

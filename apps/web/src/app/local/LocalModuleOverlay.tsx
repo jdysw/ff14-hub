@@ -49,9 +49,9 @@ export function LocalModuleOverlay({
             originRef.current.returnFocus.focus({ preventScroll: true });
           }
         }}
-        className="flex max-h-[90vh] w-[min(1120px,calc(100vw-1.5rem))] max-w-none flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl sm:max-w-[1120px]"
+        className="flex max-h-[90vh] w-[min(1120px,calc(100vw-1.5rem))] max-w-none flex-col gap-0 overflow-hidden rounded-2xl border-border/90 bg-card p-0 shadow-2xl sm:max-w-[1120px]"
       >
-        <DialogHeader className="flex flex-row items-center justify-between gap-4 border-b border-border bg-card px-5 py-3.5 text-left">
+        <DialogHeader className="flex flex-row items-center justify-between gap-4 border-b border-border bg-muted/35 px-5 py-3.5 text-left sm:px-6">
           <DialogTitle className="font-serif text-xl font-bold tracking-tight text-foreground">
             {title}
           </DialogTitle>
@@ -65,13 +65,15 @@ export function LocalModuleOverlay({
             onClick={onClose}
             aria-label={`收起${title}完整页面`}
             title="收起并返回首页"
-            className="shrink-0 rounded-full"
+            className="shrink-0 rounded-full bg-card"
           >
             <X className="size-3.5" aria-hidden="true" />
             <span>收起</span>
           </Button>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        <div className="hub-scroll min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          {children}
+        </div>
       </DialogContent>
     </Dialog>
   );

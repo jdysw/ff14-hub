@@ -83,7 +83,7 @@ function CalendarEvent({
       : PHASE_LABELS[status];
 
   return (
-    <li className="rounded-lg border border-border bg-background/60 transition hover:border-primary/40 hover:bg-secondary/35">
+    <li className="rounded-xl border border-border/80 bg-card/90 shadow-2xs transition hover:border-primary/45 hover:bg-secondary/35">
       <button
         type="button"
         onClick={() => onSelect(event)}
@@ -163,7 +163,7 @@ function EventDetailSheet({
               <SheetDescription className="sr-only">国服官方活动详情</SheetDescription>
             </SheetHeader>
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm">
+            <div className="hub-scroll flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm">
               <div className="space-y-1.5 rounded-lg border border-border bg-muted/50 p-3.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">活动时间</span>
@@ -354,7 +354,7 @@ export function PublicCalendarPage({
         setMode('list');
         setPhase(nextPhase);
       }}
-      className="flex flex-col gap-1 rounded-xl border border-border bg-muted/45 px-4 py-3 text-left transition hover:border-primary/40 hover:bg-secondary/50"
+      className="flex flex-col gap-1 rounded-2xl border border-border/85 bg-card px-4 py-3.5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-secondary/40"
     >
       <strong className="text-2xl font-bold text-primary tabular-nums">{count}</strong>
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -389,6 +389,12 @@ export function PublicCalendarPage({
               <span>返回首页</span>
             </Button>
           )}
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-events-bg)] text-[var(--mod-events-fg)]"
+            aria-hidden="true"
+          >
+            <CalendarIcon className="size-4" />
+          </span>
           <h2 className="font-serif text-xl font-bold text-foreground">国服活动日历</h2>
         </div>
         <div className="flex items-center gap-2">
@@ -575,10 +581,10 @@ export function PublicCalendarPage({
                           aria-pressed={isSelected}
                           onClick={() => setSelectedDay(day)}
                           className={cn(
-                            'relative flex min-h-13 flex-col items-start justify-between rounded-lg border p-1.5 text-left text-xs transition',
+                            'relative flex min-h-13 flex-col items-start justify-between rounded-xl border p-1.5 text-left text-xs transition',
                             isSelected
-                              ? 'border-primary bg-secondary/75 font-semibold text-primary'
-                              : 'border-border/70 bg-card hover:bg-muted/70',
+                              ? 'border-primary bg-primary/8 font-semibold text-primary ring-1 ring-primary/25'
+                              : 'border-border/75 bg-card hover:border-primary/35 hover:bg-muted/60',
                             outside && 'opacity-45',
                           )}
                         >

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Home, RefreshCw } from 'lucide-react';
 import { HOUSING_SOURCE, housingSizes, housingUses, housingWorlds } from '@ff14-hub/shared/housing';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -31,9 +31,17 @@ export function HousingBoard() {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground">
-        查询国服可抽签房源。房源由玩家上报，报名和查看结果请前往游戏内告示牌。
-      </p>
+      <div className="flex items-center gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-housing-bg)] text-[var(--mod-housing-fg)]"
+          aria-hidden="true"
+        >
+          <Home className="size-4.5" />
+        </span>
+        <p className="text-xs text-muted-foreground">
+          查询国服可抽签房源。房源由玩家上报，报名和查看结果请前往游戏内告示牌。
+        </p>
+      </div>
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-muted/40 p-3">
         <label className="grid gap-1 text-xs text-muted-foreground">
@@ -128,7 +136,7 @@ export function HousingBoard() {
 
           {plots.length > 0 && (
             <section
-              className="rounded-xl border border-border bg-card"
+              className="hub-scroll overflow-x-auto rounded-2xl border border-border/85 bg-card shadow-2xs"
               aria-label="房源列表"
             >
               <Table>

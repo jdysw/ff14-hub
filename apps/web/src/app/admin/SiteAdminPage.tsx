@@ -152,7 +152,7 @@ export function SiteAdminPage({ onClose }: { readonly onClose: () => void }) {
       </header>
 
       <nav
-        className="flex flex-wrap gap-1 rounded-xl border border-border bg-muted/60 p-1"
+        className="flex flex-wrap gap-1 rounded-xl border border-border/85 bg-muted/70 p-1"
         aria-label="站点管理模块"
       >
         {(
@@ -175,7 +175,7 @@ export function SiteAdminPage({ onClose }: { readonly onClose: () => void }) {
               'rounded-lg px-3 py-1.5 text-xs font-medium transition sm:text-sm',
               tab === id
                 ? 'bg-card font-semibold text-primary shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground',
+                : 'text-muted-foreground hover:bg-card/50 hover:text-foreground',
             )}
           >
             {label}

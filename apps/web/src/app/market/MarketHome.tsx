@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight, Coins, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,13 +12,21 @@ export function MarketHome({
   return (
     <Card
       role="region"
-      className="market-home gap-3 border-border bg-card py-4 shadow-xs"
+      className="market-home gap-3 py-4"
       aria-label="市场行情"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">
-          市场行情
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-market-bg)] text-[var(--mod-market-fg)]"
+            aria-hidden="true"
+          >
+            <Coins className="size-4" />
+          </span>
+          <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">
+            市场行情
+          </h2>
+        </div>
         <Button
           type="button"
           variant="ghost"
@@ -77,7 +85,7 @@ export function MarketHome({
               variant="secondary"
               size="xs"
               onClick={() => onOpenDetail(name)}
-              className="rounded-full text-primary"
+              className="rounded-full border border-border/60 text-primary hover:border-primary/40"
             >
               {name}
             </Button>
