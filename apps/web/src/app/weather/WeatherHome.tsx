@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight, CloudSun, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { weatherCountdown, weatherPeriods } from './weather';
@@ -17,13 +17,21 @@ export function WeatherHome({
   return (
     <Card
       role="region"
-      className="weather-home gap-3 border-border bg-card py-4 shadow-xs"
+      className="weather-home gap-3 py-4"
       aria-label="艾欧泽亚时间与天气"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">
-          时间与天气
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-weather-bg)] text-[var(--mod-weather-fg)]"
+            aria-hidden="true"
+          >
+            <CloudSun className="size-4" />
+          </span>
+          <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">
+            时间与天气
+          </h2>
+        </div>
         <Button
           type="button"
           variant="ghost"
@@ -68,7 +76,7 @@ export function WeatherHome({
                     key={zone.id}
                     onClick={() => onOpenDetail(zone.id)}
                     aria-label={'查看' + zone.name + '天气'}
-                    className="flex w-full items-center justify-between gap-3 py-2 text-left text-xs transition hover:bg-secondary/40"
+                    className="-mx-1.5 flex w-[calc(100%+0.75rem)] items-center justify-between gap-3 rounded-lg px-1.5 py-2 text-left text-xs transition hover:bg-secondary/45"
                   >
                     <span className="font-medium text-foreground">{zone.name}</span>
                     <span className="inline-flex items-center gap-1.5 text-muted-foreground">

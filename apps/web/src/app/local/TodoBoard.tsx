@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Clock, Trash2 } from 'lucide-react';
+import { ArrowUpRight, CheckSquare, Clock, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -322,55 +322,74 @@ export function TodoBoard({
       )}
 
       <ul className="divide-y divide-border/80 group-data-[wide=true]/slot:grid group-data-[wide=true]/slot:grid-cols-2 group-data-[wide=true]/slot:gap-x-6">
-        {items.slice(0, expanded ? 100 : 5).map((note) => (
-          <li key={note.id} className="flex items-start gap-2.5 py-2.5">
-            <input
-              type="checkbox"
-              aria-label={`完成 ${note.title}`}
-              checked={Boolean(note.completed)}
-              disabled={busy}
-              onChange={() => toggleNote(note)}
-              className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
-            />
-            <button
-              type="button"
-              onClick={() => edit(note)}
-              className="min-w-0 flex-1 text-left transition hover:text-primary"
+        {items.slice(0, expanded ? 100 : 5).map((note) => {
+          const overdue = note.endsAt !== undefined && note.endsAt < now && !note.completed;
+          return (
+            <li
+              key={note.id}
+              className={cn(
+                '-mx-1.5 flex items-start gap-2.5 rounded-lg px-1.5 py-2.5 transition-colors hover:bg-muted/35',
+                note.completed && 'opacity-70',
+              )}
             >
-              <strong className="block text-sm font-semibold break-words text-foreground">
-                {note.title}
-              </strong>
-              {note.text && (
-                <span className="mt-0.5 line-clamp-2 block text-xs whitespace-pre-wrap text-muted-foreground">
-                  {note.text}
-                </span>
-              )}
-            </button>
-            <div className="shrink-0 text-right text-xs text-primary tabular-nums">
-              <span>{todoStatus(note, now)}</span>
-              {(note.startsAt !== undefined || note.endsAt !== undefined) && (
-                <small className="block text-[11px] text-muted-foreground">
-                  {note.startsAt !== undefined ? `开始 ${actual(note.startsAt)}` : ''}
-                  {note.startsAt !== undefined && note.endsAt !== undefined ? ' · ' : ''}
-                  {note.endsAt !== undefined ? `截止 ${actual(note.endsAt)}` : ''}
-                </small>
-              )}
-            </div>
-            {expanded && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
+              <input
+                type="checkbox"
+                aria-label={`完成 ${note.title}`}
+                checked={Boolean(note.completed)}
                 disabled={busy}
-                aria-label={`删除 ${note.title}`}
-                onClick={() => deleteNote(note)}
-                className="text-muted-foreground hover:text-destructive"
+                onChange={() => toggleNote(note)}
+                className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
+              />
+              <button
+                type="button"
+                onClick={() => edit(note)}
+                className="min-w-0 flex-1 text-left transition hover:text-primary"
               >
-                <Trash2 className="size-3.5" aria-hidden="true" />
-              </Button>
-            )}
-          </li>
-        ))}
+                <strong
+                  className={cn(
+                    'block text-sm font-semibold break-words text-foreground',
+                    note.completed && 'line-through text-muted-foreground',
+                  )}
+                >
+                  {note.title}
+                </strong>
+                {note.text && (
+                  <span className="mt-0.5 line-clamp-2 block text-xs whitespace-pre-wrap text-muted-foreground">
+                    {note.text}
+                  </span>
+                )}
+              </button>
+              <div
+                className={cn(
+                  'shrink-0 text-right text-xs tabular-nums',
+                  overdue ? 'font-medium text-[var(--status-danger-fg)]' : 'text-primary',
+                )}
+              >
+                <span>{todoStatus(note, now)}</span>
+                {(note.startsAt !== undefined || note.endsAt !== undefined) && (
+                  <small className="block text-[11px] text-muted-foreground">
+                    {note.startsAt !== undefined ? `开始 ${actual(note.startsAt)}` : ''}
+                    {note.startsAt !== undefined && note.endsAt !== undefined ? ' · ' : ''}
+                    {note.endsAt !== undefined ? `截止 ${actual(note.endsAt)}` : ''}
+                  </small>
+                )}
+              </div>
+              {expanded && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={busy}
+                  aria-label={`删除 ${note.title}`}
+                  onClick={() => deleteNote(note)}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                </Button>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {!items.length && (
@@ -427,13 +446,29 @@ export function TodoBoard({
   return (
     <Card
       role="region"
-      className="gap-3 border-border bg-card py-4 shadow-xs"
+      className="gap-3 py-4"
       aria-label="我的待办"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <h3 className="font-serif text-[22px] leading-tight font-bold text-foreground">
-          我的待办
-        </h3>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-todo-bg)] text-[var(--mod-todo-fg)]"
+            aria-hidden="true"
+          >
+            <CheckSquare className="size-4" />
+          </span>
+          <h3 className="font-serif text-[21px] leading-tight font-bold text-foreground">
+            我的待办
+          </h3>
+          {pendingCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="rounded-full bg-[var(--mod-todo-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--mod-todo-fg)] tabular-nums"
+            >
+              {pendingCount} 待办
+            </span>
+          )}
+        </div>
         {onExpand && (
           <Button
             type="button"

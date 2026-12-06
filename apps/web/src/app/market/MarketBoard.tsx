@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, RefreshCw, Search } from 'lucide-react';
+import { ArrowUpRight, Coins, RefreshCw, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -238,7 +238,7 @@ function MarketResults({
       </header>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Card className="gap-1 py-3.5 shadow-none">
+        <Card className="gap-1 border-t-2 border-t-[var(--mod-market-fg)] py-3.5">
           <CardContent className="space-y-1 px-4">
             <span className="text-xs text-muted-foreground">当前记录最低单价</span>
             <strong className="block text-xl font-bold text-primary tabular-nums">
@@ -248,7 +248,7 @@ function MarketResults({
             <small className="block text-[11px] text-muted-foreground">本次返回的在售价格</small>
           </CardContent>
         </Card>
-        <Card className="gap-1 py-3.5 shadow-none">
+        <Card className="gap-1 border-t-2 border-t-primary/45 py-3.5">
           <CardContent className="space-y-1 px-4">
             <span className="text-xs text-muted-foreground">近期成交中位单价</span>
             <strong className="block text-xl font-bold text-foreground tabular-nums">
@@ -282,14 +282,14 @@ function MarketResults({
         </output>
       ) : null}
 
-      <fieldset className="inline-flex rounded-lg border border-border bg-muted p-0.5">
+      <fieldset className="inline-flex rounded-xl border border-border/80 bg-muted/75 p-0.5">
         <legend className="visually-hidden">行情记录类型</legend>
         <button
           type="button"
           aria-pressed={view === 'listings'}
           onClick={() => setView('listings')}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
+            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition',
             view === 'listings'
               ? 'bg-card font-semibold text-primary shadow-2xs'
               : 'text-muted-foreground hover:text-foreground',
@@ -303,7 +303,7 @@ function MarketResults({
           aria-pressed={view === 'sales'}
           onClick={() => setView('sales')}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
+            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition',
             view === 'sales'
               ? 'bg-card font-semibold text-primary shadow-2xs'
               : 'text-muted-foreground hover:text-foreground',
@@ -458,9 +458,17 @@ export function MarketBoard({ initialQuery = '' }: Readonly<{ initialQuery?: str
 
   return (
     <section className="space-y-4" aria-label="Universalis 市场行情">
-      <header className="space-y-0.5">
-        <h3 className="font-serif text-xl font-bold text-foreground">物品查价</h3>
-        <p className="text-xs text-muted-foreground">输入简体中文物品名，查本服价格或跨服比价。</p>
+      <header className="flex items-center gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-market-bg)] text-[var(--mod-market-fg)]"
+          aria-hidden="true"
+        >
+          <Coins className="size-4.5" />
+        </span>
+        <div>
+          <h3 className="font-serif text-xl font-bold text-foreground">物品查价</h3>
+          <p className="text-xs text-muted-foreground">输入简体中文物品名，查本服价格或跨服比价。</p>
+        </div>
       </header>
 
       <form

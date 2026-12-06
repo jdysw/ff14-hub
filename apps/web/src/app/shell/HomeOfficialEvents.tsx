@@ -1,6 +1,6 @@
 /** 首页只显示值得关注的近期日程；完整历史、筛选与日期选择放入独立活动中心。 */
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Calendar, RefreshCw } from 'lucide-react';
 import {
   eventCalendarResponseSchema,
   type EventCalendarItem,
@@ -111,8 +111,20 @@ function OfficialEventSummary({
       ? '已开始 · 结束待确认'
       : EVENT_PHASE_LABELS[status];
 
+  const accentTone =
+    status === 'ending'
+      ? 'border-l-[var(--status-warn-fg)]'
+      : status === 'upcoming'
+        ? 'border-l-[var(--fish-soon-fg)]'
+        : 'border-l-[var(--status-ok-fg)]';
+
   return (
-    <li className="home-official-event flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border/80 py-3 last:border-b-0">
+    <li
+      className={cn(
+        'home-official-event flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-l-2 border-border/80 py-3 pr-1 pl-3 transition-colors hover:bg-muted/30 last:border-b-0',
+        accentTone,
+      )}
+    >
       <div className="home-official-event__main min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="secondary" className="text-[11px] font-semibold text-primary">
@@ -145,7 +157,7 @@ function OfficialEventSummary({
       </div>
 
       <div
-        className="home-official-event__timer shrink-0 text-right"
+        className="home-official-event__timer min-w-[92px] shrink-0 rounded-xl border border-border/65 bg-muted/40 px-2.5 py-1.5 text-right"
         aria-label={target === null ? label : label + calendarCountdown(target, now)}
       >
         <div className="text-[11px] text-muted-foreground">
@@ -254,6 +266,8 @@ export function HomeOfficialEvents({
   // 不截断数据；4 项的可视窗口由列表滚动控制。
   const allEvents = state.kind === 'ready' ? state.value.events : [];
   const highlights = homeEventHighlights(allEvents, now);
+  const activeCount = highlights.filter((item) => item.startsAt! <= now).length;
+  const upcomingCount = highlights.length - activeCount;
   const important = highlights.filter((item) =>
     phase === 'active' ? item.startsAt! <= now : item.startsAt! > now,
   );
@@ -264,13 +278,21 @@ export function HomeOfficialEvents({
   return (
     <Card
       role="region"
-      className="home-official gap-3 border-border bg-card py-4 shadow-xs"
+      className="home-official gap-3 py-4"
       aria-label="国服官方活动"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">
-          国服活动
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-events-bg)] text-[var(--mod-events-fg)]"
+            aria-hidden="true"
+          >
+            <Calendar className="size-4" />
+          </span>
+          <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">
+            国服活动
+          </h2>
+        </div>
         <div className="flex items-center gap-1">
           <Button
             type="button"
@@ -298,34 +320,62 @@ export function HomeOfficialEvents({
 
       <CardContent className="space-y-3 px-5">
         <fieldset
-          className="inline-flex rounded-lg border border-border bg-muted p-0.5"
+          className="inline-flex rounded-xl border border-border/80 bg-muted/75 p-0.5"
           aria-label="首页活动切换"
         >
           <button
             type="button"
+            aria-label="进行中活动"
             aria-pressed={phase === 'active'}
             onClick={() => setPhase('active')}
             className={cn(
-              'rounded-md px-3 py-1 text-xs font-medium transition',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition',
               phase === 'active'
                 ? 'bg-card font-semibold text-primary shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            进行中活动
+            <span>进行中活动</span>
+            {state.kind === 'ready' && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'rounded-full px-1.5 py-0.2 text-[10px] font-semibold tabular-nums',
+                  phase === 'active'
+                    ? 'bg-primary/12 text-primary'
+                    : 'bg-background/80 text-muted-foreground',
+                )}
+              >
+                {activeCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
+            aria-label="未来活动"
             aria-pressed={phase === 'upcoming'}
             onClick={() => setPhase('upcoming')}
             className={cn(
-              'rounded-md px-3 py-1 text-xs font-medium transition',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition',
               phase === 'upcoming'
                 ? 'bg-card font-semibold text-primary shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            未来活动
+            <span>未来活动</span>
+            {state.kind === 'ready' && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'rounded-full px-1.5 py-0.2 text-[10px] font-semibold tabular-nums',
+                  phase === 'upcoming'
+                    ? 'bg-primary/12 text-primary'
+                    : 'bg-background/80 text-muted-foreground',
+                )}
+              >
+                {upcomingCount}
+              </span>
+            )}
           </button>
         </fieldset>
 
@@ -383,7 +433,7 @@ export function HomeOfficialEvents({
                 key={phase}
                 tabIndex={0}
                 aria-label="国服活动列表"
-                className="home-official__list max-h-[340px] overflow-y-auto pr-1 focus-visible:rounded-md group-data-[wide=true]/slot:grid group-data-[wide=true]/slot:grid-cols-2 group-data-[wide=true]/slot:gap-x-6"
+                className="home-official__list hub-scroll max-h-[340px] overflow-y-auto pr-1 focus-visible:rounded-md group-data-[wide=true]/slot:grid group-data-[wide=true]/slot:grid-cols-2 group-data-[wide=true]/slot:gap-x-6"
               >
                 {important.map((item) => (
                   <OfficialEventSummary key={item.id} item={item} now={now} />

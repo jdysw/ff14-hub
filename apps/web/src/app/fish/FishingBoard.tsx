@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Fish } from 'lucide-react';
 import {
   eorzeaTime,
   fishProgressResponseSchema,
@@ -866,7 +866,10 @@ function FishCatalogRow({
 
   return (
     <article
-      className="fish-board__row flex flex-col gap-2.5 border-b border-border/80 py-3 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-4"
+      className={cn(
+        'fish-board__row flex flex-col gap-2.5 border-b border-border/80 py-3 transition-colors md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-4',
+        isOpen && '-mx-2 rounded-r-xl border-l-2 border-l-[var(--fish-open-fg)] bg-[var(--fish-open-bg)]/18 px-3',
+      )}
       key={fish.id}
     >
       <details {...(targetId === fish.id ? { open: true } : {})} className="min-w-0">
@@ -890,10 +893,14 @@ function FishCatalogRow({
           >
             <strong
               className={cn(
-                'block text-xs font-semibold',
-                isOpen ? 'text-[var(--fish-open-fg)]' : 'text-foreground',
+                isOpen
+                  ? 'inline-flex items-center gap-1.5 rounded-full bg-[var(--fish-open-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--fish-open-fg)]'
+                  : 'block text-xs font-semibold text-foreground',
               )}
             >
+              {isOpen && (
+                <span className="size-1.5 rounded-full bg-[var(--fish-open-fg)]" aria-hidden="true" />
+              )}
               {fishWindowStatus(fish, state, forecasts !== null, hours)}
             </strong>
             <small className="block text-[11px] text-muted-foreground tabular-nums">
@@ -1094,18 +1101,24 @@ function FishHomePreview({
   return (
     <Card
       role="region"
-      className="fish-glance gap-3 border-border bg-card py-4 shadow-xs"
+      className="fish-glance gap-3 py-4"
       aria-label="钓鱼鱼窗概览"
       data-testid="fishing-board"
     >
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">钓鱼</h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-fish-bg)] text-[var(--mod-fish-fg)]"
+            aria-hidden="true"
+          >
+            <Fish className="size-4" />
+          </span>
+          <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">钓鱼</h2>
           <span
             aria-label={`${region === 'cn' ? '国服' : '国际服'}艾欧泽亚时间`}
-            className="text-xs text-muted-foreground tabular-nums"
+            className="rounded-full bg-[var(--mod-fish-bg)]/70 px-2.5 py-0.5 text-[11px] font-medium text-[var(--mod-fish-fg)] tabular-nums"
           >
-            ET <strong className="font-semibold text-foreground">{String(et.hour).padStart(2, '0')}:{String(et.minute).padStart(2, '0')}</strong>
+            ET <strong className="font-semibold text-[var(--mod-fish-fg)]">{String(et.hour).padStart(2, '0')}:{String(et.minute).padStart(2, '0')}</strong>
           </span>
         </div>
         <Button
@@ -1123,7 +1136,7 @@ function FishHomePreview({
       <CardContent className="space-y-3 px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <fieldset
-            className="inline-flex rounded-lg border border-border bg-muted p-0.5"
+            className="inline-flex rounded-xl border border-border/80 bg-muted/75 p-0.5"
             aria-label="首页鱼窗切换"
           >
             {(
@@ -1139,7 +1152,7 @@ function FishHomePreview({
                 aria-pressed={homeView === value}
                 onClick={() => setHomeView(value)}
                 className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition',
+                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
                   homeView === value
                     ? 'bg-card font-semibold text-primary shadow-2xs'
                     : 'text-muted-foreground hover:text-foreground',
@@ -1271,6 +1284,7 @@ function FishHomePreview({
                 const state = windowState(fish, forecastsById.get(fish.id), now);
                 const displayedWindow =
                   homeView === 'upcoming' ? state.next : (state.open ?? state.next);
+                const isOpen = Boolean(state.open);
                 return (
                   <li key={fish.id}>
                     <button
@@ -1286,11 +1300,17 @@ function FishHomePreview({
                         })
                       }
                       aria-label={`查看${fish.name}的完整鱼窗`}
-                      className="flex w-full items-start justify-between gap-3 py-2.5 text-left transition hover:bg-secondary/35"
+                      className="-mx-1.5 flex w-[calc(100%+0.75rem)] items-start justify-between gap-3 rounded-lg px-1.5 py-2.5 text-left transition hover:bg-secondary/40"
                     >
                       <span className="min-w-0">
-                        <strong className="block truncate text-sm font-semibold text-foreground">
-                          {fish.name}
+                        <strong className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
+                          {isOpen && (
+                            <span
+                              className="size-2 shrink-0 rounded-full bg-[var(--fish-open-fg)] animate-pulse"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="truncate">{fish.name}</span>
                         </strong>
                         <small className="block truncate text-[11px] text-muted-foreground">
                           {fish.location}
@@ -1415,11 +1435,19 @@ function FishFullBoard(context: FishingViewContext) {
       data-testid="fishing-board"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-xl font-bold text-foreground">钓鱼</h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-fish-bg)] text-[var(--mod-fish-fg)]"
+            aria-hidden="true"
+          >
+            <Fish className="size-4" />
+          </span>
+          <h2 className="font-serif text-xl font-bold text-foreground">钓鱼</h2>
+        </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="tabular-nums">
+          <span className="rounded-full bg-[var(--mod-fish-bg)]/70 px-2.5 py-1 text-[var(--mod-fish-fg)] tabular-nums">
             艾欧泽亚时间{' '}
-            <strong className="font-semibold text-foreground">
+            <strong className="font-semibold text-[var(--mod-fish-fg)]">
               {String(et.hour).padStart(2, '0')}:{String(et.minute).padStart(2, '0')}
             </strong>
           </span>

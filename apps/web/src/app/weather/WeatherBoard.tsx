@@ -165,7 +165,7 @@ function MapWeather({
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Card className="gap-2 bg-muted/40 py-3.5 shadow-none">
+        <Card className="gap-2 border-t-2 border-t-[var(--mod-weather-fg)] py-3.5">
           <CardContent className="flex items-center gap-3 px-4">
             <WeatherIcon weather={current.weather} className="size-7" />
             <div>
@@ -174,7 +174,7 @@ function MapWeather({
             </div>
           </CardContent>
         </Card>
-        <Card className="gap-2 bg-muted/40 py-3.5 shadow-none">
+        <Card className="gap-2 border-t-2 border-t-primary/45 py-3.5">
           <CardContent className="space-y-0.5 px-4">
             <span className="block text-xs text-muted-foreground">距下个时段</span>
             <strong className="block text-lg font-bold text-primary tabular-nums">
@@ -194,7 +194,7 @@ function MapWeather({
             ET 00:00 / 08:00 / 16:00 切换
           </span>
         </header>
-        <ol className="divide-y divide-border/80 rounded-xl border border-border bg-card">
+        <ol className="divide-y divide-border/80 rounded-2xl border border-border/85 bg-card">
           {forecast.map((entry, index) => (
             <li
               key={entry.startsAt}

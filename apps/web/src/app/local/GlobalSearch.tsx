@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
 import type { EventCalendarItem, FishRegion } from '@ff14-hub/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,10 +7,10 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
 import { loadFishingCatalog, type CatalogFish } from '../fish/catalog';
-import { loadPublicCalendar } from './public-resources';
-import { searchSite, type FeatureTarget, type FishSearchTarget } from './site-search';
 import type { BrowserLink } from './directory-links';
+import { loadPublicCalendar } from './public-resources';
 import { SiteIcon } from './SiteIcon';
+import { searchSite, type FeatureTarget, type FishSearchTarget } from './site-search';
 
 type Scope = 'all' | 'links' | 'fish' | 'events' | 'features';
 
@@ -37,15 +37,11 @@ function handleSearchKeyboard(event: KeyboardEvent<HTMLElement>, onClose: () => 
     return;
   }
   const root = event.currentTarget.closest('#global-search-results');
-  if (!root) {
-    return;
-  }
+  if (!root) return;
   const items = [...root.querySelectorAll<HTMLElement>('[data-search-result]')];
   const active = document.activeElement;
   const index = active instanceof HTMLElement ? items.indexOf(active) : -1;
-  if (index < 0) {
-    return;
-  }
+  if (index < 0) return;
   event.preventDefault();
   items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
 }
@@ -77,7 +73,7 @@ function SearchDataNotice({
 }>) {
   if (searching && (fishError || eventError || linksError)) {
     return (
-      <output className="block rounded-lg border border-border border-l-4 border-l-[var(--status-warn-fg)] bg-muted/60 px-3.5 py-2 text-xs text-muted-foreground">
+      <output className="block rounded-lg border border-border border-l-4 border-l-[var(--status-warn-fg)] bg-[var(--status-warn-bg)]/55 px-3.5 py-2 text-xs text-[var(--status-warn-fg)]">
         {[linksError ? '公共网站目录暂不可用' : '', fishError, eventError].filter(Boolean).join('；')}
         。已加载的结果仍可使用。
         <Button
@@ -123,7 +119,7 @@ function SearchResultGroups({
   onClose: () => void;
 }>) {
   return (
-    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-x-10">
+    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-x-8">
       {visible('links') && results.links.length > 0 ? (
         <section aria-label="网站搜索结果" className="min-w-0 space-y-2">
           <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary">
@@ -132,7 +128,7 @@ function SearchResultGroups({
               {results.links.length}
             </Badge>
           </h3>
-          <ul className="divide-y divide-border/80">
+          <ul className="space-y-1.5">
             {results.links.slice(0, limit).map((l) => (
               <li key={l.id} className="min-w-0">
                 <a
@@ -141,7 +137,7 @@ function SearchResultGroups({
                   target="_blank"
                   rel="noopener noreferrer"
                   onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-                  className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 text-left text-foreground no-underline transition hover:bg-secondary/60 hover:text-primary"
+                  className="group flex min-h-14 items-center gap-3 rounded-xl border border-border/75 bg-background/55 px-3 py-2.5 text-left text-foreground no-underline transition hover:border-primary/35 hover:bg-secondary/60 hover:text-primary"
                 >
                   <SiteIcon url={l.url} title={l.title} faviconUrl={l.faviconUrl} size="sm" />
                   <span className="min-w-0 flex-1">
@@ -150,7 +146,10 @@ function SearchResultGroups({
                       {l.category} · {l.description || new URL(l.url).hostname}
                     </small>
                   </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
                 </a>
               </li>
             ))}
@@ -166,7 +165,7 @@ function SearchResultGroups({
               {results.fish.length}
             </Badge>
           </h3>
-          <ul className="divide-y divide-border/80">
+          <ul className="space-y-1.5">
             {results.fish.slice(0, limit).map((f) => (
               <li key={f.id} className="min-w-0">
                 <button
@@ -174,7 +173,7 @@ function SearchResultGroups({
                   data-search-result
                   onClick={() => onFish({ fishId: f.id, region })}
                   onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                  className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border/75 bg-background/55 px-3.5 py-2.5 text-left text-foreground transition hover:border-primary/35 hover:bg-secondary/60 hover:text-primary"
                 >
                   <strong className="block text-sm font-semibold">{f.name}</strong>
                   <small className="mt-0.5 block text-xs text-muted-foreground">
@@ -195,7 +194,7 @@ function SearchResultGroups({
               {results.events.length}
             </Badge>
           </h3>
-          <ul className="divide-y divide-border/80">
+          <ul className="space-y-1.5">
             {results.events.slice(0, limit).map((e) => (
               <li key={e.id} className="min-w-0">
                 <button
@@ -203,7 +202,7 @@ function SearchResultGroups({
                   data-search-result
                   onClick={() => onEvent(e.id)}
                   onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                  className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border/75 bg-background/55 px-3.5 py-2.5 text-left text-foreground transition hover:border-primary/35 hover:bg-secondary/60 hover:text-primary"
                 >
                   <strong className="block text-sm font-semibold">{e.title}</strong>
                   <small className="mt-0.5 block text-xs text-muted-foreground">
@@ -224,7 +223,7 @@ function SearchResultGroups({
               {results.features.length}
             </Badge>
           </h3>
-          <ul className="divide-y divide-border/80">
+          <ul className="space-y-1.5">
             {results.features.map((f) => (
               <li key={f.id} className="min-w-0">
                 <button
@@ -232,7 +231,7 @@ function SearchResultGroups({
                   data-search-result
                   onClick={() => onFeature(f.id)}
                   onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                  className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border/75 bg-background/55 px-3.5 py-2.5 text-left text-foreground transition hover:border-primary/35 hover:bg-secondary/60 hover:text-primary"
                 >
                   <strong className="block text-sm font-semibold">{f.title}</strong>
                   <small className="mt-0.5 block text-xs text-muted-foreground">
@@ -337,18 +336,23 @@ export function GlobalSearch({
       id="global-search-results"
       role="region"
       aria-label="全站搜索结果"
-      className="mb-8 gap-4 border-t-2 border-t-primary bg-card py-5 shadow-sm"
+      className="gap-4 border-primary/25 border-t-2 border-t-primary bg-card py-5 shadow-md"
     >
       <CardHeader className="flex flex-row items-start justify-between gap-4 pb-0">
-        <div className="space-y-1">
-          <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground">
-            {searching ? '搜索结果' : '想找些什么？'}
-          </h2>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            {searching
-              ? '网站、鱼类、活动与功能，一处查找。'
-              : '输入名称、鱼饵、网站别名或用途，也可以从常用功能开始。'}
-          </p>
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 hidden size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary sm:inline-flex">
+            <Search className="size-4" aria-hidden="true" />
+          </span>
+          <div className="space-y-1">
+            <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+              {searching ? '搜索结果' : '想找些什么？'}
+            </h2>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              {searching
+                ? '网站、鱼类、活动与功能，一处查找。'
+                : '输入名称、鱼饵、网站别名或用途，也可以从常用功能开始。'}
+            </p>
+          </div>
         </div>
         <Button
           type="button"
@@ -356,7 +360,7 @@ export function GlobalSearch({
           size="sm"
           onClick={onClose}
           onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-          className="shrink-0 text-muted-foreground"
+          className="shrink-0 rounded-full text-muted-foreground"
         >
           <X className="size-3.5" aria-hidden="true" />
           <span>收起</span>
@@ -370,7 +374,7 @@ export function GlobalSearch({
         {searching ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <fieldset
-              className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0"
+              className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0"
               aria-label="搜索结果类型"
             >
               {scopes
@@ -386,14 +390,14 @@ export function GlobalSearch({
                     }}
                     onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
                     className={cn(
-                      'inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition sm:text-sm',
+                      'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition sm:text-sm',
                       selected === value
-                        ? 'bg-secondary font-semibold text-primary'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        ? 'bg-primary font-semibold text-primary-foreground shadow-2xs'
+                        : 'bg-muted/70 text-muted-foreground hover:bg-secondary hover:text-foreground',
                     )}
                   >
                     <span>{label}</span>
-                    <span className="tabular-nums opacity-75">{count}</span>
+                    <span className="tabular-nums opacity-80">{count}</span>
                   </button>
                 ))}
             </fieldset>
@@ -453,7 +457,7 @@ export function GlobalSearch({
                   data-search-result
                   onClick={() => onFeature(f.id)}
                   onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
-                  className="flex flex-col gap-1 rounded-lg border border-border/80 bg-muted/40 p-3.5 text-left transition hover:border-primary/40 hover:bg-secondary/60"
+                  className="flex flex-col gap-1 rounded-xl border border-border/80 bg-background/60 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-secondary/60 hover:shadow-xs"
                 >
                   <span className="text-sm font-semibold text-foreground">{f.title}</span>
                   <small className="text-xs leading-relaxed text-muted-foreground">
@@ -476,7 +480,7 @@ export function GlobalSearch({
             .map((type) => results[type].length),
           0,
         ) > limit ? (
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center pt-1">
             <Button
               type="button"
               variant="outline"
@@ -490,13 +494,19 @@ export function GlobalSearch({
         ) : null}
 
         {searching && !loading && !eventLoading && !linksLoading && !total ? (
-          <div className="rounded-lg bg-muted/50 px-4 py-6 text-center">
+          <div className="rounded-xl border border-dashed border-border bg-muted/40 px-4 py-6 text-center">
             <h3 className="text-base font-semibold text-foreground">还没有找到匹配项</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               试试更短的名称、鱼饵、网站别名，或“备份”“PVP”等功能用途。
             </p>
           </div>
         ) : null}
+
+        <div className="hidden items-center justify-end gap-3 border-t border-border/70 pt-2.5 text-[11px] text-muted-foreground sm:flex">
+          <span>↑↓ 选择条目</span>
+          <span>Enter 打开</span>
+          <span>Esc 收起</span>
+        </div>
       </CardContent>
     </Card>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Swords } from 'lucide-react';
 import {
   beijingDate,
   beijingHour,
@@ -50,14 +50,22 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
     return (
       <Card
         role="region"
-        className="pvp-board pvp-board--home gap-3 border-border bg-card py-4 shadow-xs"
+        className="pvp-board pvp-board--home gap-3 py-4"
         aria-label="PVP 战场地图轮换"
         data-testid="pvp-board"
       >
         <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
-          <h2 className="font-serif text-[22px] leading-tight font-bold text-foreground">
-            PVP 战场
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-pvp-bg)] text-[var(--mod-pvp-fg)]"
+              aria-hidden="true"
+            >
+              <Swords className="size-4" />
+            </span>
+            <h2 className="font-serif text-[21px] leading-tight font-bold text-foreground">
+              PVP 战场
+            </h2>
+          </div>
           {onOpenDetail ? (
             <Button
               type="button"
@@ -110,7 +118,7 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
                     {item.nextPrefix}：{item.status.next}
                   </p>
                 </div>
-                <div className="shrink-0 text-right">
+                <div className="min-w-[90px] shrink-0 rounded-xl border border-border/65 bg-muted/40 px-2.5 py-1.5 text-right">
                   <span className="block text-[11px] text-muted-foreground">距换图</span>
                   <strong className="block text-sm font-bold text-primary tabular-nums">
                     {item.countdown}
@@ -133,13 +141,21 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
       aria-label="PVP 战场地图轮换"
       data-testid="pvp-board"
     >
-      <header className="space-y-1">
-        <h3 className="font-serif text-xl font-bold text-foreground">PVP 地图轮换</h3>
-        <p className="text-xs text-muted-foreground">自动按北京时间计算，无需刷新页面。</p>
+      <header className="flex items-center gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--mod-pvp-bg)] text-[var(--mod-pvp-fg)]"
+          aria-hidden="true"
+        >
+          <Swords className="size-4.5" />
+        </span>
+        <div>
+          <h3 className="font-serif text-xl font-bold text-foreground">PVP 地图轮换</h3>
+          <p className="text-xs text-muted-foreground">自动按北京时间计算，无需刷新页面。</p>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card className="gap-3 border-border bg-muted/35 py-4 shadow-none">
+        <Card className="gap-3 border-t-2 border-t-[var(--pvp-frontline-fg)] py-4">
           <CardContent className="space-y-2 px-5">
             <div className="flex items-center justify-between gap-2">
               <Badge className="bg-[var(--pvp-frontline-bg)] text-[var(--pvp-frontline-fg)] hover:bg-[var(--pvp-frontline-bg)]">
@@ -164,7 +180,7 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
           </CardContent>
         </Card>
 
-        <Card className="gap-3 border-border bg-muted/35 py-4 shadow-none">
+        <Card className="gap-3 border-t-2 border-t-[var(--pvp-crystal-fg)] py-4">
           <CardContent className="space-y-2 px-5">
             <div className="flex items-center justify-between gap-2">
               <Badge className="bg-[var(--pvp-crystal-bg)] text-[var(--pvp-crystal-fg)] hover:bg-[var(--pvp-crystal-bg)]">
@@ -206,7 +222,7 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
                   aria-current={index === 0 ? 'time' : undefined}
                   className={cn(
                     'flex items-center justify-between gap-3 py-2',
-                    index === 0 && 'font-semibold text-primary',
+                    index === 0 && '-mx-2 rounded-lg bg-primary/6 px-2 font-semibold text-primary',
                   )}
                 >
                   <span className="text-muted-foreground tabular-nums">
@@ -234,7 +250,7 @@ export function PvpBoard({ expanded = false, onOpenDetail }: PvpBoardProps) {
                   aria-current={index === 0 ? 'time' : undefined}
                   className={cn(
                     'flex items-center justify-between gap-3 py-2',
-                    index === 0 && 'font-semibold text-primary',
+                    index === 0 && '-mx-2 rounded-lg bg-primary/6 px-2 font-semibold text-primary',
                   )}
                 >
                   <span className="text-muted-foreground tabular-nums">
