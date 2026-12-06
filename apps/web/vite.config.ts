@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -67,10 +69,15 @@ function devPublicApiReadOnly(): Plugin {
  *
  * 部署边界（ADR-001）：产物只输出到 dist/，由 Cloudflare Workers 的静态资源绑定同域提供；
  * 构建期不需要任何密钥，也不读取 .dev.vars。
- * 本轮不接入 Tailwind / shadcn-ui（按规划 4.1，属于后续 UI 阶段）。
+ * 已接入 Tailwind CSS v4 与 shadcn/ui 组件体系，构建与同域静态资源输出边界保持不变。
  */
 export default defineConfig({
-  plugins: [react(), devPublicApiReadOnly()],
+  plugins: [tailwindcss(), react(), devPublicApiReadOnly()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

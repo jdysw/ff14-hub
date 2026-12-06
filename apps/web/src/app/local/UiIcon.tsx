@@ -1,10 +1,22 @@
-import search from 'bootstrap-icons/icons/search.svg?url';
-import gear from 'bootstrap-icons/icons/gear.svg?url';
-import star from 'bootstrap-icons/icons/star.svg?url';
-import starFill from 'bootstrap-icons/icons/star-fill.svg?url';
-import sliders from 'bootstrap-icons/icons/sliders.svg?url';
-const icons={search,gear,star,starFill,sliders};
-/** Static, bundled Bootstrap Icons; no remote script or runtime icon requests. */
-export function UiIcon({name}:{readonly name:keyof typeof icons}){
-  return <span className="ui-icon" aria-hidden="true" style={{maskImage:`url("${icons[name]}")`}}/>;
+import { Search, Settings, SlidersHorizontal, Star } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type IconName = 'search' | 'gear' | 'star' | 'starFill' | 'sliders';
+
+/** Statically bundled Lucide icons; no remote requests or CSS mask assets. */
+export function UiIcon({
+  name,
+  className,
+}: {
+  readonly name: IconName;
+  readonly className?: string;
+}) {
+  const cls = cn('size-[18px] shrink-0', className);
+  if (name === 'search') return <Search className={cls} aria-hidden="true" />;
+  if (name === 'gear') return <Settings className={cls} aria-hidden="true" />;
+  if (name === 'star') return <Star className={cls} aria-hidden="true" />;
+  if (name === 'starFill') {
+    return <Star className={cn(cls, 'fill-current')} aria-hidden="true" />;
+  }
+  return <SlidersHorizontal className={cls} aria-hidden="true" />;
 }

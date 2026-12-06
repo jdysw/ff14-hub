@@ -1,18 +1,9 @@
 /**
  * PWA 状态条（HUB-012 / ADR-0004 D10）——离线提示与「安全更新」入口。
- *
- * 三件事，都刻意做得**可见且不夸大**：
- * 1. **离线提示**：离线时明确写出「显示的是缓存的公开内容；私有修改不会在离线时持久化到服务端」。
- *    文案来自 `install-state.ts` 的纯函数，因此界面与单测断言的是同一份逻辑。
- * 2. **更新提示**：只有 Service Worker 真的处于 waiting（有待激活版本）时才显示；
- *    点击「立即更新」会先检查未保存草稿，有草稿就**拒绝**激活并给出提示，
- *    绝不做「先重载再说」。
- * 3. **注册失败如实说明**：Service Worker 不可用时只记录在控制台并保持静默（没有离线能力时
- *    不显示一个永远不出现的更新按钮，也不假装有离线能力）。
- *
- * 隐私：本组件不读设备 Token、不读缓存内容，只读在线标志、SW 句柄与「是否有草稿」的布尔值。
  */
 import { useEffect, useState } from 'react';
+import { RefreshCw, WifiOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { hasAnyPrivateDraft } from './draft-registry';
 import { resolveOfflineState, resolveUpdatePromptState } from './install-state';
 import {
@@ -27,14 +18,13 @@ function readOnlineFlag(): boolean {
   return typeof nav?.onLine === 'boolean' ? nav.onLine : true;
 }
 
-export function PwaStatusBar({localMode=false}:{localMode?:boolean}={}) {
+export function PwaStatusBar({ localMode = false }: { localMode?: boolean } = {}) {
   const [offlineState, setOfflineState] = useState(() =>
     resolveOfflineState({ online: readOnlineFlag(), hasPrivateDraft: false }),
   );
   const [updateReady, setUpdateReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // 离线状态：事件驱动（online/offline），判定交给 install-state 的纯函数。
   useEffect(() => {
     return observeOfflineState({
       hasPrivateDraft: hasAnyPrivateDraft,
@@ -44,7 +34,6 @@ export function PwaStatusBar({localMode=false}:{localMode?:boolean}={}) {
     });
   }, []);
 
-  // 更新状态：注册是异步的，句柄出现时由事件通知（不轮询），随后订阅它的待激活状态。
   useEffect(() => {
     let unsubscribe: (() => void) | null = null;
     const unsubscribeHandle = subscribeServiceWorkerHandle((handle) => {
@@ -68,7 +57,6 @@ export function PwaStatusBar({localMode=false}:{localMode?:boolean}={}) {
       setNotice('Service Worker 尚未就绪，暂时无法更新。');
       return;
     }
-    // 点击这一刻**重新**判定草稿：提示可能是几百毫秒前算出来的。
     const result = await handle.applyPendingUpdate({ hasPrivateDraft: hasAnyPrivateDraft() });
     if (result === 'blocked_by_draft') {
       setNotice('你有未保存的草稿：已暂缓更新。保存或放弃草稿后可以再点「立即更新」。');
@@ -87,26 +75,53 @@ export function PwaStatusBar({localMode=false}:{localMode?:boolean}={}) {
   }
 
   return (
-    <section className="pwa-status" aria-label="PWA 状态" data-testid="pwa-status">
+    <section
+      className="mx-auto flex w-full max-w-[1320px] flex-col gap-2 px-4 pt-3 sm:px-8"
+      aria-label="PWA 状态"
+      data-testid="pwa-status"
+    >
       {showOffline ? (
-        <div className="notice notice--warn" aria-live="polite" aria-atomic="true" data-testid="offline-notice">
-          <p>{localMode?'当前离线，钓获、收藏和个人设置仍可保存在本机。':offlineState.message}</p>
-          <p className="panel__muted">{localMode?'公开活动与目录可能无法更新；恢复网络后可重新读取。':offlineState.detail}</p>
+        <div
+          className="flex flex-wrap items-start gap-2.5 rounded-lg border border-border border-l-4 border-l-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] px-3.5 py-2.5 text-sm text-[var(--status-warn-fg)]"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="offline-notice"
+        >
+          <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-medium">
+              {localMode ? '当前离线，钓获、收藏和个人设置仍可保存在本机。' : offlineState.message}
+            </p>
+            <p className="text-xs opacity-90">
+              {localMode ? '公开活动与目录可能无法更新；恢复网络后可重新读取。' : offlineState.detail}
+            </p>
+          </div>
         </div>
       ) : null}
 
       {prompt.visible ? (
-        <div className="notice notice--info" aria-live="polite" aria-atomic="true" data-testid="update-notice">
-          <p>{prompt.message}</p>
-          <p className="panel__muted">{prompt.detail}</p>
-          <button type="button" className="button button--small" onClick={() => void handleUpdate()}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border border-l-4 border-l-primary bg-secondary/75 px-3.5 py-2.5 text-sm text-foreground"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="update-notice"
+        >
+          <div className="space-y-0.5">
+            <p className="font-medium">{prompt.message}</p>
+            <p className="text-xs text-muted-foreground">{prompt.detail}</p>
+          </div>
+          <Button type="button" size="sm" onClick={() => void handleUpdate()}>
+            <RefreshCw className="size-3.5" aria-hidden="true" />
             立即更新
-          </button>
+          </Button>
         </div>
       ) : null}
 
       {notice !== null ? (
-        <output className="notice" data-testid="pwa-notice" style={{display:'block'}}>
+        <output
+          className="block rounded-lg border border-border bg-card px-3.5 py-2 text-xs text-foreground shadow-xs"
+          data-testid="pwa-notice"
+        >
           {notice}
         </output>
       ) : null}

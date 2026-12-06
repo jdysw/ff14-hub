@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Field Guide 语义化基础令牌 */
+  --background: #fafbf9;
+  --foreground: #1c2e34;
+  --card: #ffffff;
+  --card-foreground: #1c2e34;
+  --popover: #ffffff;
+  --popover-foreground: #1c2e34;
+  --primary: #24675f;
+  --primary-foreground: #fafbf9;
+  --secondary: #eaf1ef;
+  --secondary-foreground: #1c2e34;
+  --muted: #f2f6f4;
+  --muted-foreground: #5f7478;
+  --accent: #eaf1ef;
+  --accent-foreground: #24675f;
+  --destructive: #b43e2c;
+  --destructive-foreground: #fafbf9;
+  --border: #dfe7e4;
+  --input: #d2ded9;
+  --ring: #307b70;
+  --radius: 0.75rem;
+
+  /* 通用状态语义色 */
+  --status-ok-bg: #e5f2eb;
+  --status-ok-fg: #1d5a42;
+  --status-warn-bg: #fbf0dc;
+  --status-warn-fg: #7a4b17;
+  --status-danger-bg: #fdf0ed;
+  --status-danger-fg: #9e3824;
+
+  /* FF14 领域语义色 */
+  --event-official-bg: #e8f1ee;
+  --event-official-fg: #1f5c54;
+  --event-season-bg: #faeacd;
+  --event-season-fg: #754416;
+  --event-moogle-bg: #ebe8fa;
+  --event-moogle-fg: #4a477d;
+  --event-maint-bg: #fdf0ed;
+  --event-maint-fg: #9e3824;
+
+  --fish-open-bg: #e5f2eb;
+  --fish-open-fg: #1d5a42;
+  --fish-soon-bg: #dff0fc;
+  --fish-soon-fg: #1d5b8a;
+  --fish-candidate-bg: #fbf0dc;
+  --fish-candidate-fg: #7a4b17;
+
+  --pvp-frontline-bg: #e5f2eb;
+  --pvp-frontline-fg: #1d5a42;
+  --pvp-crystal-bg: #dff0fc;
+  --pvp-crystal-fg: #1d5b8a;
+
+  /* 兼容 Field Guide 旧变量过渡期读取 */
+  --field-ink: var(--foreground);
+  --field-body: #465c60;
+  --field-muted: var(--muted-foreground);
+  --field-accent: var(--primary);
+  --field-tint: var(--secondary);
+  --field-line: var(--border);
+  --field-serif: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-serif: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
