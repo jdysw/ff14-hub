@@ -1,68 +1,503 @@
+import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react';
+import { ArrowUpRight, X } from 'lucide-react';
+import type { EventCalendarItem, FishRegion } from '@ff14-hub/shared';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
+import { loadFishingCatalog, type CatalogFish } from '../fish/catalog';
+import { loadPublicCalendar } from './public-resources';
+import { searchSite, type FeatureTarget, type FishSearchTarget } from './site-search';
+import type { BrowserLink } from './directory-links';
+import { SiteIcon } from './SiteIcon';
 
-function handleSearchKeyboard(event:React.KeyboardEvent<HTMLElement>,onClose:()=>void):void{
-  if(event.key==='Escape'){event.preventDefault();onClose();return;}
-  if(!['ArrowDown','ArrowUp'].includes(event.key)){return;}
-  const root=event.currentTarget.closest('#global-search-results');
-  if(!root){return;}
-  const items=[...root.querySelectorAll<HTMLElement>('[data-search-result]')];
-  const active=document.activeElement;
-  const index=active instanceof HTMLElement?items.indexOf(active):-1;
-  if(index<0){return;}
+type Scope = 'all' | 'links' | 'fish' | 'events' | 'features';
+
+const featureHint: Record<FeatureTarget, string> = {
+  plan: '安排今天的待办、关注鱼窗与活动节点',
+  events: '查看活动日程和开始、结束时间',
+  pvp: '纷争前线与水晶冲突地图轮换',
+  market: '物品搜索、跨服在售价格与近期成交',
+  weather: '艾欧泽亚时钟、昼夜与地图天气预报',
+  housing: '查询国服在售地块和抽签进度',
+  notes: '记录自己的游戏备忘',
+  sync: '连接鱼糕与跨设备同步',
+  backup: '导出、恢复本机个人数据',
+  notifications: '管理提醒方式与通知权限',
+};
+
+function handleSearchKeyboard(event: KeyboardEvent<HTMLElement>, onClose: () => void): void {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    onClose();
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) {
+    return;
+  }
+  const root = event.currentTarget.closest('#global-search-results');
+  if (!root) {
+    return;
+  }
+  const items = [...root.querySelectorAll<HTMLElement>('[data-search-result]')];
+  const active = document.activeElement;
+  const index = active instanceof HTMLElement ? items.indexOf(active) : -1;
+  if (index < 0) {
+    return;
+  }
   event.preventDefault();
-  items[(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
+  items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
 }
 
-function SearchDataNotice({searching,fishError,eventError,linksError,setFishError,setEventError,setLoading,setEventLoading,setRetry,onRetryLinks,onClose}:Readonly<{searching:boolean;fishError:string;eventError:string;linksError:boolean;setFishError:React.Dispatch<React.SetStateAction<string>>;setEventError:React.Dispatch<React.SetStateAction<string>>;setLoading:React.Dispatch<React.SetStateAction<boolean>>;setEventLoading:React.Dispatch<React.SetStateAction<boolean>>;setRetry:React.Dispatch<React.SetStateAction<number>>;onRetryLinks:(() => void) | undefined;onClose:()=>void}>){
-if(searching&&(fishError||eventError||linksError)){return <output className="global-search-results__notice" style={{display:'block'}}>{[linksError?'公共网站目录暂不可用':'',fishError,eventError].filter(Boolean).join('；')}。已加载的结果仍可使用。<button type="button" onClick={()=>{setFishError('');setEventError('');setLoading(true);setEventLoading(true);setRetry(n=>n+1);if(linksError)onRetryLinks?.();}} onKeyDown={event=>handleSearchKeyboard(event,onClose)}>重试数据加载</button></output>;}
-return null;
+function SearchDataNotice({
+  searching,
+  fishError,
+  eventError,
+  linksError,
+  setFishError,
+  setEventError,
+  setLoading,
+  setEventLoading,
+  setRetry,
+  onRetryLinks,
+  onClose,
+}: Readonly<{
+  searching: boolean;
+  fishError: string;
+  eventError: string;
+  linksError: boolean;
+  setFishError: Dispatch<SetStateAction<string>>;
+  setEventError: Dispatch<SetStateAction<string>>;
+  setLoading: Dispatch<SetStateAction<boolean>>;
+  setEventLoading: Dispatch<SetStateAction<boolean>>;
+  setRetry: Dispatch<SetStateAction<number>>;
+  onRetryLinks: (() => void) | undefined;
+  onClose: () => void;
+}>) {
+  if (searching && (fishError || eventError || linksError)) {
+    return (
+      <output className="block rounded-lg border border-border border-l-4 border-l-[var(--status-warn-fg)] bg-muted/60 px-3.5 py-2 text-xs text-muted-foreground">
+        {[linksError ? '公共网站目录暂不可用' : '', fishError, eventError].filter(Boolean).join('；')}
+        。已加载的结果仍可使用。
+        <Button
+          type="button"
+          variant="link"
+          size="xs"
+          className="ml-1.5 h-auto px-1 py-0 text-primary"
+          onClick={() => {
+            setFishError('');
+            setEventError('');
+            setLoading(true);
+            setEventLoading(true);
+            setRetry((n) => n + 1);
+            if (linksError) onRetryLinks?.();
+          }}
+          onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+        >
+          重试数据加载
+        </Button>
+      </output>
+    );
+  }
+  return null;
 }
 
-function SearchResultGroups({visible,results,limit,onFish,region,onEvent,onFeature,onClose}:Readonly<{visible:(type: Scope) => boolean;results:ReturnType<typeof searchSite>;limit:number;onFish:(target: FishSearchTarget) => void;region:"cn" | "global";onEvent:(id: string) => void;onFeature:(target: FeatureTarget) => void;onClose:()=>void}>){
-return <div className="global-search-results__grid">
-      {visible('links')&&results.links.length>0?<section aria-label="网站搜索结果"><h3>网站 <span>{results.links.length}</span></h3><ul>{results.links.slice(0,limit).map(l=><li key={l.id}><a data-search-result href={l.url} target="_blank" rel="noopener noreferrer" onKeyDown={event=>handleSearchKeyboard(event,onClose)}><SiteIcon url={l.url} title={l.title} faviconUrl={l.faviconUrl}/><span><strong>{l.title}</strong><small>{l.category} · {l.description||new URL(l.url).hostname}</small></span><span className="global-search-results__external" aria-hidden="true">↗</span></a></li>)}</ul></section>:null}
-      {visible('fish')&&results.fish.length>0?<section aria-label="鱼类搜索结果"><h3>鱼类 <span>{results.fish.length}</span></h3><ul>{results.fish.slice(0,limit).map(f=><li key={f.id}><button type="button" data-search-result onClick={()=>onFish({fishId:f.id,region})} onKeyDown={event=>handleSearchKeyboard(event,onClose)}><strong>{f.name}</strong><small>{f.location||f.zone} · {f.bait.join(' → ')||'鱼饵资料待补'}</small></button></li>)}</ul></section>:null}
-      {visible('events')&&results.events.length>0?<section aria-label="活动搜索结果"><h3>活动 <span>{results.events.length}</span></h3><ul>{results.events.slice(0,limit).map(e=><li key={e.id}><button type="button" data-search-result onClick={()=>onEvent(e.id)} onKeyDown={event=>handleSearchKeyboard(event,onClose)}><strong>{e.title}</strong><small>{e.category||'官方活动'}</small></button></li>)}</ul></section>:null}
-      {visible('features')&&results.features.length>0?<section aria-label="功能搜索结果"><h3>功能 <span>{results.features.length}</span></h3><ul>{results.features.map(f=><li key={f.id}><button type="button" data-search-result onClick={()=>onFeature(f.id)} onKeyDown={event=>handleSearchKeyboard(event,onClose)}><strong>{f.title}</strong><small>{featureHint[f.id]}</small></button></li>)}</ul></section>:null}
-    </div>;
-}
-import {useEffect,useMemo,useState} from 'react';
-import type {EventCalendarItem,FishRegion} from '@ff14-hub/shared';
-import {loadFishingCatalog,type CatalogFish} from '../fish/catalog';
-import {loadPublicCalendar} from './public-resources';
-import {searchSite,type FeatureTarget,type FishSearchTarget} from './site-search';
-import type {BrowserLink} from './directory-links';
-import {SiteIcon} from './SiteIcon';
+function SearchResultGroups({
+  visible,
+  results,
+  limit,
+  onFish,
+  region,
+  onEvent,
+  onFeature,
+  onClose,
+}: Readonly<{
+  visible: (type: Scope) => boolean;
+  results: ReturnType<typeof searchSite>;
+  limit: number;
+  onFish: (target: FishSearchTarget) => void;
+  region: FishRegion;
+  onEvent: (id: string) => void;
+  onFeature: (target: FeatureTarget) => void;
+  onClose: () => void;
+}>) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-x-10">
+      {visible('links') && results.links.length > 0 ? (
+        <section aria-label="网站搜索结果" className="min-w-0 space-y-2">
+          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary">
+            <span>网站</span>
+            <Badge variant="secondary" className="tabular-nums">
+              {results.links.length}
+            </Badge>
+          </h3>
+          <ul className="divide-y divide-border/80">
+            {results.links.slice(0, limit).map((l) => (
+              <li key={l.id} className="min-w-0">
+                <a
+                  data-search-result
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                  className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 text-left text-foreground no-underline transition hover:bg-secondary/60 hover:text-primary"
+                >
+                  <SiteIcon url={l.url} title={l.title} faviconUrl={l.faviconUrl} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm font-semibold">{l.title}</strong>
+                    <small className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {l.category} · {l.description || new URL(l.url).hostname}
+                    </small>
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-type Scope='all'|'links'|'fish'|'events'|'features';
-const featureHint:Record<FeatureTarget,string>={plan:'安排今天的待办、关注鱼窗与活动节点',events:'查看活动日程和开始、结束时间',pvp:'纷争前线与水晶冲突地图轮换',market:'物品搜索、跨服在售价格与近期成交',weather:'艾欧泽亚时钟、昼夜与地图天气预报',housing:'查询国服在售地块和抽签进度',notes:'记录自己的游戏备忘',sync:'连接鱼糕与跨设备同步',backup:'导出、恢复本机个人数据',notifications:'管理提醒方式与通知权限'};
-export function GlobalSearch({query,links,linksLoading=false,linksError=false,onRetryLinks,initialRegion,onFish,onEvent,onFeature,onClose}:Readonly<{query:string;links:readonly BrowserLink[];linksLoading?:boolean;linksError?:boolean;onRetryLinks?:()=>void;initialRegion:FishRegion;onFish:(target:FishSearchTarget)=>void;onEvent:(id:string)=>void;onFeature:(target:FeatureTarget)=>void;onClose:()=>void}>){
-  const [region,setRegion]=useState(initialRegion),[fish,setFish]=useState<CatalogFish[]>([]),[events,setEvents]=useState<EventCalendarItem[]>([]);
-  const [fishError,setFishError]=useState(''),[eventError,setEventError]=useState(''),[loading,setLoading]=useState(true),[eventLoading,setEventLoading]=useState(true),[retry,setRetry]=useState(0),[limit,setLimit]=useState(6),[scope,setScope]=useState<Scope>('all');
-  const searching=Boolean(query.trim());
-  useEffect(()=>{
-    if(!searching)return;
-    let alive=true;
-    void loadFishingCatalog(region).then(value=>{if(alive)setFish(value.fish);}).catch(()=>{if(alive)setFishError('鱼类目录暂不可用');}).finally(()=>{if(alive)setLoading(false);});
-    return()=>{alive=false;};
-  },[region,retry,searching]);
-  useEffect(()=>{
-    if(!searching)return;
-    let alive=true;
-    void loadPublicCalendar().then(value=>{if(alive)setEvents(value.events);}).catch(()=>{if(alive)setEventError('活动数据暂不可用');}).finally(()=>{if(alive)setEventLoading(false);});
-    return()=>{alive=false;};
-  },[retry,searching]);
-  const results=useMemo(()=>searchSite(query,links,fish,events),[query,links,fish,events]);
-  const total=results.links.length+results.fish.length+results.events.length+results.features.length;
-  const selected=scope==='all'||results[scope].length?scope:'all';
-  const scopes:readonly [Scope,string,number][]=[['all','全部',total],['links','网站',results.links.length],['fish','鱼类',results.fish.length],['events','活动',results.events.length],['features','功能',results.features.length]];
-  const visible=(type:Scope)=>selected==='all'||selected===type;
-  return <section id="global-search-results" className="global-search-results" aria-label="全站搜索结果" >
-    <header className="global-search-results__heading"><div><h2>{searching?'搜索结果':'想找些什么？'}</h2><p>{searching?'网站、鱼类、活动与功能，一处查找。':'输入名称、鱼饵、网站别名或用途，也可以从常用功能开始。'}</p></div><button type="button" className="global-search-results__close" onClick={onClose} onKeyDown={event=>handleSearchKeyboard(event,onClose)}>收起 <kbd>Esc</kbd></button></header>
-    {searching?<div className="global-search-results__toolbar"><fieldset className="global-search-results__scopes" style={{border:0,margin:0,padding:0,minWidth:0}} aria-label="搜索结果类型">{scopes.filter(([value,,count])=>value==='all'||count>0).map(([value,label,count])=><button type="button" key={value} aria-pressed={selected===value} onClick={()=>{setScope(value);setLimit(6);}} onKeyDown={event=>handleSearchKeyboard(event,onClose)}>{label}<span>{count}</span></button>)}</fieldset><label className="global-search-results__region">鱼类区服<select aria-label="全站搜索鱼类区服" value={region} onChange={e=>{setFish([]);setFishError('');setLoading(true);setRegion(e.target.value as FishRegion);setLimit(6);}} onKeyDown={event=>handleSearchKeyboard(event,onClose)}><option value="cn">国服</option><option value="global">国际服</option></select></label></div>:null}
-    {searching?<output className="global-search-results__status" style={{display:'block'}}>找到 {total} 项结果{loading||eventLoading||linksLoading?' · 其他资料加载中':''}</output>:null}
-    {<SearchDataNotice {...{searching,fishError,eventError,linksError,setFishError,setEventError,setLoading,setEventLoading,setRetry,onRetryLinks}} onClose={onClose}/>}
-    {!searching?<div className="global-search-results__shortcuts">{results.features.filter(f=>['notes','events','pvp','backup'].includes(f.id)).map(f=><button type="button" key={f.id} data-search-result onClick={()=>onFeature(f.id)} onKeyDown={event=>handleSearchKeyboard(event,onClose)}>{f.title}<small>{featureHint[f.id]}</small></button>)}</div>:<SearchResultGroups {...{visible,results,limit,onFish,region,onEvent,onFeature}} onClose={onClose}/>}
-    {searching&&Math.max(...(['links','fish','events'] as const).filter(type=>visible(type)).map(type=>results[type].length),0)>limit?<button type="button" className="global-search-results__more" onClick={()=>setLimit(n=>n+12)} onKeyDown={event=>handleSearchKeyboard(event,onClose)}>显示更多结果</button>:null}
-    {searching&&!loading&&!eventLoading&&!linksLoading&&!total?<div className="global-search-results__empty"><h3>还没有找到匹配项</h3><p>试试更短的名称、鱼饵、网站别名，或“备份”“PVP”等功能用途。</p></div>:null}
-  </section>;
+      {visible('fish') && results.fish.length > 0 ? (
+        <section aria-label="鱼类搜索结果" className="min-w-0 space-y-2">
+          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary">
+            <span>鱼类</span>
+            <Badge variant="secondary" className="tabular-nums">
+              {results.fish.length}
+            </Badge>
+          </h3>
+          <ul className="divide-y divide-border/80">
+            {results.fish.slice(0, limit).map((f) => (
+              <li key={f.id} className="min-w-0">
+                <button
+                  type="button"
+                  data-search-result
+                  onClick={() => onFish({ fishId: f.id, region })}
+                  onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                >
+                  <strong className="block text-sm font-semibold">{f.name}</strong>
+                  <small className="mt-0.5 block text-xs text-muted-foreground">
+                    {f.location || f.zone} · {f.bait.join(' → ') || '鱼饵资料待补'}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {visible('events') && results.events.length > 0 ? (
+        <section aria-label="活动搜索结果" className="min-w-0 space-y-2">
+          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary">
+            <span>活动</span>
+            <Badge variant="secondary" className="tabular-nums">
+              {results.events.length}
+            </Badge>
+          </h3>
+          <ul className="divide-y divide-border/80">
+            {results.events.slice(0, limit).map((e) => (
+              <li key={e.id} className="min-w-0">
+                <button
+                  type="button"
+                  data-search-result
+                  onClick={() => onEvent(e.id)}
+                  onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                >
+                  <strong className="block text-sm font-semibold">{e.title}</strong>
+                  <small className="mt-0.5 block text-xs text-muted-foreground">
+                    {e.category || '官方活动'}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {visible('features') && results.features.length > 0 ? (
+        <section aria-label="功能搜索结果" className="min-w-0 space-y-2">
+          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary">
+            <span>功能</span>
+            <Badge variant="secondary" className="tabular-nums">
+              {results.features.length}
+            </Badge>
+          </h3>
+          <ul className="divide-y divide-border/80">
+            {results.features.map((f) => (
+              <li key={f.id} className="min-w-0">
+                <button
+                  type="button"
+                  data-search-result
+                  onClick={() => onFeature(f.id)}
+                  onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                  className="flex min-h-14 w-full flex-col justify-center rounded-lg px-2 py-2.5 text-left text-foreground transition hover:bg-secondary/60 hover:text-primary"
+                >
+                  <strong className="block text-sm font-semibold">{f.title}</strong>
+                  <small className="mt-0.5 block text-xs text-muted-foreground">
+                    {featureHint[f.id]}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+export function GlobalSearch({
+  query,
+  links,
+  linksLoading = false,
+  linksError = false,
+  onRetryLinks,
+  initialRegion,
+  onFish,
+  onEvent,
+  onFeature,
+  onClose,
+}: Readonly<{
+  query: string;
+  links: readonly BrowserLink[];
+  linksLoading?: boolean;
+  linksError?: boolean;
+  onRetryLinks?: () => void;
+  initialRegion: FishRegion;
+  onFish: (target: FishSearchTarget) => void;
+  onEvent: (id: string) => void;
+  onFeature: (target: FeatureTarget) => void;
+  onClose: () => void;
+}>) {
+  const [region, setRegion] = useState(initialRegion);
+  const [fish, setFish] = useState<CatalogFish[]>([]);
+  const [events, setEvents] = useState<EventCalendarItem[]>([]);
+  const [fishError, setFishError] = useState('');
+  const [eventError, setEventError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [eventLoading, setEventLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [limit, setLimit] = useState(6);
+  const [scope, setScope] = useState<Scope>('all');
+  const searching = Boolean(query.trim());
+
+  useEffect(() => {
+    if (!searching) return;
+    let alive = true;
+    void loadFishingCatalog(region)
+      .then((value) => {
+        if (alive) setFish(value.fish);
+      })
+      .catch(() => {
+        if (alive) setFishError('鱼类目录暂不可用');
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [region, retry, searching]);
+
+  useEffect(() => {
+    if (!searching) return;
+    let alive = true;
+    void loadPublicCalendar()
+      .then((value) => {
+        if (alive) setEvents(value.events);
+      })
+      .catch(() => {
+        if (alive) setEventError('活动数据暂不可用');
+      })
+      .finally(() => {
+        if (alive) setEventLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [retry, searching]);
+
+  const results = useMemo(() => searchSite(query, links, fish, events), [query, links, fish, events]);
+  const total =
+    results.links.length + results.fish.length + results.events.length + results.features.length;
+  const selected = scope === 'all' || results[scope].length ? scope : 'all';
+  const scopes: readonly [Scope, string, number][] = [
+    ['all', '全部', total],
+    ['links', '网站', results.links.length],
+    ['fish', '鱼类', results.fish.length],
+    ['events', '活动', results.events.length],
+    ['features', '功能', results.features.length],
+  ];
+  const visible = (type: Scope) => selected === 'all' || selected === type;
+
+  return (
+    <Card
+      id="global-search-results"
+      role="region"
+      aria-label="全站搜索结果"
+      className="mb-8 gap-4 border-t-2 border-t-primary bg-card py-5 shadow-sm"
+    >
+      <CardHeader className="flex flex-row items-start justify-between gap-4 pb-0">
+        <div className="space-y-1">
+          <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+            {searching ? '搜索结果' : '想找些什么？'}
+          </h2>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            {searching
+              ? '网站、鱼类、活动与功能，一处查找。'
+              : '输入名称、鱼饵、网站别名或用途，也可以从常用功能开始。'}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onClose}
+          onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+          className="shrink-0 text-muted-foreground"
+        >
+          <X className="size-3.5" aria-hidden="true" />
+          <span>收起</span>
+          <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground sm:inline">
+            Esc
+          </kbd>
+        </Button>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {searching ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <fieldset
+              className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0"
+              aria-label="搜索结果类型"
+            >
+              {scopes
+                .filter(([value, , count]) => value === 'all' || count > 0)
+                .map(([value, label, count]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={selected === value}
+                    onClick={() => {
+                      setScope(value);
+                      setLimit(6);
+                    }}
+                    onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                    className={cn(
+                      'inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition sm:text-sm',
+                      selected === value
+                        ? 'bg-secondary font-semibold text-primary'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    )}
+                  >
+                    <span>{label}</span>
+                    <span className="tabular-nums opacity-75">{count}</span>
+                  </button>
+                ))}
+            </fieldset>
+
+            <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+              <span>鱼类区服</span>
+              <NativeSelect
+                size="sm"
+                aria-label="全站搜索鱼类区服"
+                value={region}
+                onChange={(e) => {
+                  setFish([]);
+                  setFishError('');
+                  setLoading(true);
+                  setRegion(e.target.value as FishRegion);
+                  setLimit(6);
+                }}
+                onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+              >
+                <option value="cn">国服</option>
+                <option value="global">国际服</option>
+              </NativeSelect>
+            </label>
+          </div>
+        ) : null}
+
+        {searching ? (
+          <output className="block text-xs text-muted-foreground tabular-nums">
+            找到 {total} 项结果{loading || eventLoading || linksLoading ? ' · 其他资料加载中' : ''}
+          </output>
+        ) : null}
+
+        <SearchDataNotice
+          {...{
+            searching,
+            fishError,
+            eventError,
+            linksError,
+            setFishError,
+            setEventError,
+            setLoading,
+            setEventLoading,
+            setRetry,
+            onRetryLinks,
+          }}
+          onClose={onClose}
+        />
+
+        {!searching ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {results.features
+              .filter((f) => ['notes', 'events', 'pvp', 'backup'].includes(f.id))
+              .map((f) => (
+                <button
+                  type="button"
+                  key={f.id}
+                  data-search-result
+                  onClick={() => onFeature(f.id)}
+                  onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+                  className="flex flex-col gap-1 rounded-lg border border-border/80 bg-muted/40 p-3.5 text-left transition hover:border-primary/40 hover:bg-secondary/60"
+                >
+                  <span className="text-sm font-semibold text-foreground">{f.title}</span>
+                  <small className="text-xs leading-relaxed text-muted-foreground">
+                    {featureHint[f.id]}
+                  </small>
+                </button>
+              ))}
+          </div>
+        ) : (
+          <SearchResultGroups
+            {...{ visible, results, limit, onFish, region, onEvent, onFeature }}
+            onClose={onClose}
+          />
+        )}
+
+        {searching &&
+        Math.max(
+          ...(['links', 'fish', 'events'] as const)
+            .filter((type) => visible(type))
+            .map((type) => results[type].length),
+          0,
+        ) > limit ? (
+          <div className="flex justify-center pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLimit((n) => n + 12)}
+              onKeyDown={(event) => handleSearchKeyboard(event, onClose)}
+            >
+              显示更多结果
+            </Button>
+          </div>
+        ) : null}
+
+        {searching && !loading && !eventLoading && !linksLoading && !total ? (
+          <div className="rounded-lg bg-muted/50 px-4 py-6 text-center">
+            <h3 className="text-base font-semibold text-foreground">还没有找到匹配项</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              试试更短的名称、鱼饵、网站别名，或“备份”“PVP”等功能用途。
+            </p>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
 }
