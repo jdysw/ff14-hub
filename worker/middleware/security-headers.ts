@@ -25,7 +25,7 @@ export const STATIC_SECURITY_HEADERS: Readonly<Record<string, string>> = {
 export function buildContentSecurityPolicy(environment: EnvironmentName): string {
   const directives: string[] = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' https://stats.zhixia.uk",
     "style-src 'self' 'unsafe-inline'",
     // User-configured WebDAV/S3 use client-side HTTPS; scripts remain same-origin.
     "img-src 'self' data: https:",
